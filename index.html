@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qüestionari de Classificació de Comptes (Revisat)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .quiz-container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .question {
+            background-color: #e9ecef;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            border-left: 5px solid #007bff;
+        }
+        .account-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #007bff;
+        }
+        .options label {
+            display: block;
+            margin: 8px 0;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .options label:hover {
+            background-color: #d1e7ff;
+        }
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none; /* Amagat per defecte */
+        }
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .check-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        .check-button:hover {
+            background-color: #1e7e34;
+        }
+        .results {
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 3px solid #0056b3;
+            text-align: center;
+            background-color: #e6f0ff;
+            border-radius: 8px;
+        }
+        .score {
+            font-size: 2em;
+            font-weight: bold;
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>Qüestionari de Classificació de Comptes (50 Camps)</h1>
+    <p>Classifica cadascuna de les següents comptes en la seva categoria principal. Després de seleccionar una opció, prem el botó "Comprova" per veure la resposta i l'explicació. Nota: La compte PiG ara es classifica en Patrimoni Net.</p>
+
+    <div id="quiz-form">
+        </div>
+
+    <div class="results" id="results" style="display:none;">
+        <h2>Resultats Finals</h2>
+        <p>Has encertat <span class="score" id="score-display">0</span> de <span id="total-questions">50</span> preguntes.</p>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        { account: "Ingressos per arrendaments", correct: "INGRÉS", classification: "Resultat (e)", explanation: "És un flux positiu de l'activitat de lloguer d'actius. Els ingressos augmenten el benefici de l'exercici (Resultat)." },
+        { account: "Arrendaments", correct: "DESPESA", classification: "Resultat (e)", explanation: "És un flux negatiu pel pagament de lloguers. Les despeses redueixen el benefici de l'exercici (Resultat)." },
+        { account: "Deutes llarg termini", correct: "PASSIU NO CORRENT", classification: "PnoC", explanation: "Representa obligacions de pagament el venciment de les quals és superior a un any (Passiu No Corrent)." },
+        { account: "Deutes curt termini", correct: "PASSIU CORRENT", classification: "PC", explanation: "Representa obligacions de pagament el venciment de les quals és inferior a un any (Passiu Corrent)." },
+        { account: "Crèdits llarg termini", correct: "ACTIU NO CORRENT", classification: "AnoC (IFP)", explanation: "Són drets de cobrament amb venciment superior a un any. Són Inversions Financeres a Llarg Termini (Actiu No Corrent)." },
+        { account: "Crèdits curt termini", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "Són drets de cobrament amb venciment inferior a un any. Són part de l'Actiu Corrent." },
+        { account: "Interessos de deutes", correct: "DESPESA", classification: "Resultat (f)", explanation: "És el cost financer de tenir deutes. És una despesa financera (Resultat)." },
+        { account: "Interessos de crèdits", correct: "INGRÉS", classification: "Resultat (f)", explanation: "És el rendiment financer per concedir crèdits. És un ingrés financer (Resultat)." },
+        { account: "Maquinària", correct: "ACTIU NO CORRENT", classification: "AnoC (IM)", explanation: "Són béns destinats a l'activitat productiva i amb permanència a llarg termini. És un Immobilitzat Material (Actiu No Corrent)." },
+        { account: "Elements de transport", correct: "ACTIU NO CORRENT", classification: "AnoC (IM)", explanation: "Són vehicles usats per a l'activitat i amb permanència a llarg termini. És un Immobilitzat Material (Actiu No Corrent)." },
+        { account: "Transport", correct: "DESPESA", classification: "Resultat (e)", explanation: "És un cost de l'activitat (transport de mercaderies, etc.). És una despesa d'explotació (Resultat)." },
+        { account: "HP, deutora", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "És un dret de cobrament davant l'Hisenda Pública, normalment amb venciment inferior a un any (Actiu Corrent)." },
+        { account: "HP, creditora", correct: "PASSIU CORRENT", classification: "PC", explanation: "És una obligació de pagament davant l'Hisenda Pública, normalment amb venciment inferior a un any (Passiu Corrent)." },
+        { account: "OSS, deutors", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "Dret a rebre diners de l'Organisme de la Seguretat Social (Actiu Corrent)." },
+        { account: "OSS, creditors", correct: "PASSIU CORRENT", classification: "PC", explanation: "Obligació de pagar a l'Organisme de la Seguretat Social (Passiu Corrent)." },
+        { account: "Construccions", correct: "ACTIU NO CORRENT", classification: "AnoC (IM)", explanation: "Edificis i altres construccions destinades a l'activitat a llarg termini. És Immobilitzat Material (Actiu No Corrent)." },
+        { account: "Participacions llarg termini", correct: "ACTIU NO CORRENT", classification: "AnoC (IFP)", explanation: "Inversions en altres empreses destinades a mantenir-se per més d'un any. Inversions Financeres Permanents (Actiu No Corrent)." },
+        { account: "Participacions curt termini", correct: "ACTIU CORRENT", classification: "AC (D)", explanation: "Inversions en altres empreses amb intenció de venda en menys d'un any (Actiu Corrent)." },
+        { account: "Capital", correct: "PATRIMONI NET", classification: "PN", explanation: "Representa les aportacions inicials dels socis. És la base del Patrimoni Net." },
+        { account: "Deutors", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "Drets de cobrament a tercers per operacions que no són la venda de l'activitat principal (Actiu Corrent)." },
+        { account: "Creditors", correct: "PASSIU CORRENT", classification: "PC", explanation: "Obligacions de pagament a tercers per operacions que no són la compra de l'activitat principal (Passiu Corrent)." },
+        { account: "Tresoreria", correct: "ACTIU CORRENT", classification: "AC (D)", explanation: "Diners disponibles a la caixa i bancs (Efectiu i altres Actius Líquids Equivalents), totalment líquid (Actiu Corrent)." },
+        { account: "Mobiliari", correct: "ACTIU NO CORRENT", classification: "AnoC (IM)", explanation: "Béns com taules, cadires, etc., destinats a l'ús de l'activitat a llarg termini. És Immobilitzat Material (Actiu No Corrent)." },
+        { account: "Clients", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "Drets de cobrament a compradors per la venda de béns i serveis de l'activitat principal (Actiu Corrent)." },
+        { account: "Proveïdors", correct: "PASSIU CORRENT", classification: "PC", explanation: "Obligacions de pagament a venedors per la compra de mercaderies o serveis de l'activitat principal (Passiu Corrent)." },
+        { account: "Subministraments", correct: "DESPESA", classification: "Resultat (e)", explanation: "Costos de consum com aigua, llum, gas, gas, etc. Són despeses d'explotació (Resultat)." },
+        { account: "Sous", correct: "DESPESA", classification: "Resultat (e)", explanation: "Costos de personal pel treball realitzat. Són despeses d'explotació (Resultat)." },
+        { account: "Remuneracions pendents de pagament", correct: "PASSIU CORRENT", classification: "PC", explanation: "Són sous devengats i encara no pagats, obligació a curt termini (Passiu Corrent)." },
+        { account: "Amortització acumulada I.M.", correct: "ACTIU (Cuenta Correctora)", classification: "AnoC (IM)", explanation: "Tècnicament, és un compte corrector que resta valor a l'Immobilitzat Material (Actiu No Corrent). No és una massa patrimonial principal, però resta de l'Actiu." },
+        { account: "Dotació a l’amortització", correct: "DESPESA", classification: "Resultat (e)", explanation: "És la despesa anual per la pèrdua de valor de l'Immobilitzat. És una despesa d'explotació (Resultat)." },
+        { account: "Assegurances", correct: "DESPESA", classification: "Resultat (e)", explanation: "Costos per la contractació de pòlisses. Són despeses d'explotació (Resultat)." },
+        { account: "Propietat industrial", correct: "ACTIU NO CORRENT", classification: "AnoC (II)", explanation: "Drets d'ús a llarg termini com patents, marques, etc. És Immobilitzat Intangible (Actiu No Corrent)." },
+        { account: "Proveïdors d’immobilitzat curt termini", correct: "PASSIU CORRENT", classification: "PC", explanation: "Deute per la compra d'immobilitzat a pagar en menys d'un any (Passiu Corrent)." },
+        { account: "Pèrdues en participacions", correct: "DESPESA", classification: "Resultat (f)", explanation: "Pèrdues generades per la venda o correcció de valor de les inversions en altres empreses. És una despesa financera (Resultat)." },
+        { account: "Pèrdues en I.M.", correct: "DESPESA", classification: "Resultat (e)", explanation: "Pèrdues generades per la venda d'Immobilitzat Material per sota del seu valor net comptable. És una despesa (Resultat)." },
+        { account: "Equips per a processos d’informació", correct: "ACTIU NO CORRENT", classification: "AnoC (IM)", explanation: "Ordinadors i sistemes informàtics destinats a l'ús de l'activitat a llarg termini. Immobilitzat Material (Actiu No Corrent)." },
+        { account: "Pèrdues exercicis anteriors", correct: "PATRIMONI NET", classification: "PN (Restan)", explanation: "Resultats negatius acumulats que redueixen el Patrimoni Net." },
+        { account: "PiG", correct: "PATRIMONI NET", classification: "Relacionat amb PiG/PN", explanation: "Encara que l'Estat de Pèrdues i Guanys (PiG) no és una 'massa' com a tal, el seu saldo final (Benefici o Pèrdua) es tanca directament contra una partida del **Patrimoni Net**." },
+        { account: "Benefici en I.I.", correct: "INGRÉS", classification: "Resultat (f)", explanation: "Guany per la venda d'Immobilitzat Intangible. És un ingrés (Resultat)." },
+        { account: "Benefici en participacions", correct: "INGRÉS", classification: "Resultat (f)", explanation: "Guany per la venda o correcció de valor de les inversions financeres. És un ingrés financer (Resultat)." },
+        { account: "Beneficis exercicis anteriors", correct: "PATRIMONI NET", classification: "PN (Suman)", explanation: "Resultats positius acumulats que augmenten el Patrimoni Net (Reserves, etc.)." },
+        { account: "Aplicacions informàtiques", correct: "ACTIU NO CORRENT", classification: "AnoC (II)", explanation: "Programes informàtics destinats a l'ús de l'activitat a llarg termini. Immobilitzat Intangible (Actiu No Corrent)." },
+        { account: "Proveïdors d’immobilitzat llarg termini", correct: "PASSIU NO CORRENT", classification: "PnoC", explanation: "Deute per la compra d'immobilitzat a pagar en més d'un any (Passiu No Corrent)." },
+        { account: "Resultats negatius exercicis anteriors", correct: "PATRIMONI NET", classification: "PN (Restan)", explanation: "Comptes que reflecteixen pèrdues acumulades. Redueixen el Patrimoni Net." },
+        { account: "Resultats exercicis anteriors", correct: "PATRIMONI NET", classification: "PN", explanation: "Terme genèric per resultats acumulats (Reserves, Pèrdues, etc.). Forma part del Patrimoni Net." },
+        { account: "Ingressos per comissions", correct: "INGRÉS", classification: "Resultat (e)", explanation: "Ingrés obtingut per la prestació de serveis o intermediació. És un ingrés d'explotació (Resultat)." },
+        { account: "Reserves", correct: "PATRIMONI NET", classification: "PN", explanation: "Beneficis no distribuïts i retinguts a l'empresa. Augmenten el Patrimoni Net." },
+        { account: "Amortització acumulada II", correct: "ACTIU (Cuenta Correctora)", classification: "AnoC (II)", explanation: "Compte corrector que resta valor a l'Immobilitzat Intangible (Actiu No Corrent). No és una massa patrimonial principal, però resta de l'Actiu." },
+        { account: "Clients, empreses del grup", correct: "ACTIU CORRENT", classification: "AC (R)", explanation: "Drets de cobrament amb venciment a curt termini d'empreses amb vincles amb el grup (Actiu Corrent)." },
+        { account: "Altres despeses d’explotació", correct: "DESPESA", classification: "Resultat (e)", explanation: "Despeses diverses de l'activitat principal (explotació) no incloses en altres comptes (Resultat)." }
+    ];
+
+    const optionsList = [
+        "INGRÉS",
+        "DESPESA",
+        "ACTIU CORRENT",
+        "ACTIU NO CORRENT",
+        "PASSIU CORRENT",
+        "PASSIU NO CORRENT",
+        "PATRIMONI NET",
+        "ACTIU (Cuenta Correctora)"
+    ];
+
+    let correctCount = 0;
+    const totalQuestions = quizData.length;
+    let answeredQuestions = 0;
+
+    // Funció per barrejar les opcions (millora l'experiència)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // Funció per generar el qüestionari
+    function generateQuiz() {
+        const quizForm = document.getElementById('quiz-form');
+        quizForm.innerHTML = '';
+        document.getElementById('total-questions').textContent = totalQuestions;
+
+        quizData.forEach((item, index) => {
+            const questionElement = document.createElement('div');
+            questionElement.className = 'question';
+            questionElement.id = `q-${index}`;
+
+            let availableOptions = [...optionsList];
+            // Assegura que l'opció correcta estigui en la llista
+            if (!availableOptions.includes(item.correct)) {
+                availableOptions.push(item.correct);
+            }
+            // Barreja les opcions
+            shuffleArray(availableOptions);
+
+            let optionsHtml = '';
+            availableOptions.forEach(option => {
+                optionsHtml += `
+                    <label>
+                        <input type="radio" name="answer-${index}" value="${option}">
+                        ${option}
+                    </label>
+                `;
+            });
+
+            questionElement.innerHTML = `
+                <div class="account-name">(${index + 1}/${totalQuestions}) ${item.account}</div>
+                <div class="options">${optionsHtml}</div>
+                <button class="check-button" data-index="${index}">Comprova</button>
+                <div class="feedback" id="feedback-${index}"></div>
+            `;
+            quizForm.appendChild(questionElement);
+        });
+
+        // Afegeix els listeners al botó de comprovació
+        document.querySelectorAll('.check-button').forEach(button => {
+            button.addEventListener('click', checkAnswer);
+        });
+    }
+
+    // Funció per comprovar la resposta
+    function checkAnswer(event) {
+        const index = event.target.dataset.index;
+        const correct = quizData[index].correct;
+        const explanation = quizData[index].explanation;
+        const questionElement = document.getElementById(`q-${index}`);
+        const feedbackElement = document.getElementById(`feedback-${index}`);
+        const selected = document.querySelector(`input[name="answer-${index}"]:checked`);
+        const checkButton = event.target;
+
+        if (!selected) {
+            alert("Selecciona una opció abans de comprovar.");
+            return;
+        }
+
+        const isCorrect = selected.value === correct;
+
+        // Amaga els altres feedbacks i treu les classes
+        document.querySelectorAll(`#q-${index} .feedback`).forEach(fb => {
+            fb.style.display = 'none';
+            fb.className = 'feedback';
+        });
+
+        // Mostra el feedback correcte
+        feedbackElement.style.display = 'block';
+
+        if (isCorrect) {
+            feedbackElement.className = 'feedback correct';
+            feedbackElement.innerHTML = `<strong>✅ Correcte!</strong>: ${explanation}`;
+            // Només comptabilitza l'encert la primera vegada
+            if (!questionElement.classList.contains('answered')) {
+                correctCount++;
+                answeredQuestions++;
+            }
+        } else {
+            feedbackElement.className = 'feedback incorrect';
+            feedbackElement.innerHTML = `
+                <strong>❌ Incorrecte.</strong> Has seleccionat **${selected.value}**.
+                <br>
+                La resposta correcta és **${correct}**: ${explanation}
+            `;
+            // Marca com a contestada per comptar en el total, tot i que sigui error
+            if (!questionElement.classList.contains('answered')) {
+                answeredQuestions++;
+            }
+        }
+
+        // Marca la pregunta com a contestada i inhabilita opcions i botó
+        questionElement.classList.add('answered');
+        document.querySelectorAll(`input[name="answer-${index}"]`).forEach(radio => {
+            radio.disabled = true;
+        });
+        checkButton.disabled = true;
+        checkButton.textContent = 'Comprovat';
+        checkButton.style.backgroundColor = '#6c757d';
+
+        // Actualitza el marcador si totes les preguntes han estat contestades
+        if (answeredQuestions === totalQuestions) {
+            showResults();
+        }
+    }
+
+    // Funció per mostrar els resultats finals
+    function showResults() {
+        document.getElementById('score-display').textContent = correctCount;
+        document.getElementById('results').style.display = 'block';
+        alert(`Qüestionari acabat! Has encertat ${correctCount} de ${totalQuestions} preguntes.`);
+    }
+
+    // Inicialitza el qüestionari quan la pàgina es carrega
+    window.onload = generateQuiz;
+</script>
+
+</body>
+</html>
